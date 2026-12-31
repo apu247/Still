@@ -306,6 +306,10 @@ Your launcher data is intended to remain on your device.
 ## Screenshots
 
 <img width="1080" height="2460" alt="4d3a4d9a-c8df-4585-ba6d-7a5c8afda61a" src="https://github.com/user-attachments/assets/02d934d2-2b90-4a28-86a2-59828406e0a0" />
+<img width="1080" height="2460" alt="54b98530-216c-4cca-bfd7-078a0ebf764d" src="https://github.com/user-attachments/assets/9414905f-22bd-4d72-881b-ef2d4e2aca6a" />
+<img width="1080" height="2460" alt="c38ed095-b51d-487b-a634-9c8a788b408c" src="https://github.com/user-attachments/assets/dc85ac1d-45be-49d6-9a1b-f3a82c37dbec" />
+<img width="1080" height="2460" alt="c66ca869-076b-4fe4-b750-fe9dae88f384" src="https://github.com/user-attachments/assets/ccf7964f-13ea-4a99-81a1-fe9b9da0686f" />
+
 
 ---
 

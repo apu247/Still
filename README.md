@@ -1,79 +1,191 @@
 # StillLauncher
 
-An ultra-lightweight, zero-bloat **Android home launcher** combining **Niagara Launcher's** vertical alphabetical wave ergonomics with **Detox Launcher's** calm minimalism, **strict 24-hour app lockouts**, **fuzzy app + file search with quick previews**, **custom themes & `:hotkey` commands**, and **multi-layer Hard Lock** against uninstalling or force stopping.
+**A minimalist, distraction-free Android launcher built for digital wellbeing.**
 
-## Why It Stays Fast & Crash-Free
-- **Pure Kotlin + Classic Android Views** — zero Jetpack Compose, Room, Hilt, Material bloat, or image libraries.
-- **Zero `INTERNET` permission** — 100% offline, private, zero telemetry, zero network stalls.
-- **Event-driven background guard** — zero polling loops, minimal RAM, minimal battery draw.
-- **Off-main-thread loading** — app indexing, usage queries, and `MediaStore` file searches run on a single daemon IO executor.
-- **Safe resource handling** — bounded `inSampleSize` bitmap decoding for image previews, 16 KB cap for text/code previews, and `LruCache` for icons.
+StillLauncher combines the vertical alphabetical navigation of Niagara Launcher with the calm, minimal design philosophy of Detox Launcher. It helps users reduce distractions through app usage limits, strict 24-hour lockouts, fuzzy app and file search, customizable themes, and multi-layer protection against bypassing restrictions.
+
+Designed to be lightweight, offline-first, and privacy-focused.
 
 ---
 
-## Core Features
+## Features
 
-### 1. 3-Page Niagara + Detox Home Screen
-- **Center (Home):** Minimalist clock, date, Detox summary pill, pinned Favorites, A–Z wave scrubber, and bottom fuzzy search.
-- **Swipe Left → To-Do List (`TodoPageView`):** Offline minimalist task list with priority stars (`★`), completion strikethrough, long-press edit/delete, and clear-completed.
-- **Swipe Right → Custom Widgets (`WidgetsPageView`):** Customizable built-in Detox widget deck (add, hide, and reorder with zero `RemoteViews` crashes):
-  - **Focus Timer** (15 / 25 / 45 / 60 min Pomodoro countdown)
-  - **Detox Screen Time** (today's total, top 3 apps, active 24h locks)
-  - **Daily Habit Streak** (tap to check in, long-press to rename)
-  - **Scratchpad Note** (auto-saving offline note)
-  - **Quick Launch Bar** (row of pinned favorites)
-  - **Daily Stillness Quote** (tap to cycle calm reminders)
-  - **Battery & Storage** (offline device monitor)
-- **Home Screen Accessibility & Double-Tap Lock:** Double-tap anywhere on Home, Widgets, or To-Do to lock the screen instantly via Accessibility (`GLOBAL_ACTION_LOCK_SCREEN`, API 28+) or Device Admin fallback. Includes a one-tap Accessibility setup chip when disabled and TalkBack-friendly descriptions across pages, tasks, and navigation hints (`‹ Widgets · Home · To-Do ›`).
-- **Detox Icon Modes:** Minimal Dots, Monochrome Icons, Text Only, or Full Icons.
-- **Hide distracting apps** from the home list while still keeping them searchable.
+### 1. Minimalist Three-Page Home Screen
 
-### 2. Fuzzy Search, File Previews & `:commands`
-- Thumb-friendly bottom search bar with:
-  - **Fuzzy app matching** (exact, prefix, word-boundary, and acronym matching like `gm` → Gmail, `wa` → WhatsApp).
-  - Optional **Instant Auto-Launch** on exact match.
-  - **Local File Search** via `MediaStore` with in-app quick previews:
-    - Images (downsampled safely in memory)
-    - Text, Markdown, JSON, CSV, logs, and source code (up to 16 KB)
-    - Metadata + Open / Share actions for PDFs, audio, video, and other files
-  - **Built-in `:commands` & Math Plugin**:
-    - `:settings`, `:detox`, `:todo`, `:widgets`, `:a11y`, `:hardlock`, `:theme`, `:icons`, `:files`, `:lock`, `:wifi`, `:bt`, `:sys`
-    - Instant math evaluation (e.g. `24*7`, `1500/12`) — tap to copy result
-    - **Custom `:hotkeys`**: long-press any app to bind a short trigger like `:n` → Notes.
+A clean interface with three swipeable pages:
 
-### 3. Strict 24-Hour App Lock After Usage Limit
-- Long-press any app → **Set Daily Detox Limit** (10, 15, 30, 45, 60, or 90 min/day).
-- Tracks foreground usage since local midnight using `UsageStatsManager` (`queryEvents`).
-- The moment daily usage hits the limit, the app is locked for a **strict 24 hours (`86,400,000 ms`)**.
-- **Anti-tamper dual clock**: tracks both wall-clock time and monotonic `SystemClock.elapsedRealtime()` + `BOOT_COUNT` in device-protected storage so changing the phone's date/time cannot bypass the lock.
-- Enforced both inside StillLauncher **and** system-wide (from notifications, recents, share sheets) via the event-driven `AppGuardService`.
-- Shows a calm full-screen `BlockedActivity` with a live ticking `HH:MM:SS` countdown and zero bypass button.
+- **Home:** Minimal clock, date, Detox summary, pinned favorites, alphabetical app navigation, and fuzzy search.
+- **To-Do:** Offline task management with priority stars, completion tracking, editing, deletion, and clear-completed functionality.
+- **Widgets:** A customizable collection of built-in widgets:
+  - Focus Timer (15 / 25 / 45 / 60 minutes)
+  - Detox Screen Time
+  - Daily Habit Streak
+  - Scratchpad Notes
+  - Quick Launch Bar
+  - Daily Stillness Quote
+  - Battery and Storage Monitor
 
-### 4. Multi-Layer Hard Lock (Anti-Uninstall & Anti-Force Stop)
-1. **Layer 1 — Device Administrator**: disables the standard OS Uninstall button for StillLauncher.
-2. **Layer 2 — Accessibility App Guard (`AppGuardService`)**: monitors Settings and Package Installer screens and bounces you back home with a lock notice if someone attempts to Uninstall, Force Stop, Disable, Clear Data, deactivate Device Admin, disable Accessibility, or change Default Home while Hard Lock is armed.
-3. **Timed Commitment or Accountability PIN**: arm Hard Lock for **1, 3, 7, or 30 days**, or indefinitely with a salted SHA-256 **PIN** (you can hand the PIN to an accountability partner). While armed, existing detox limits cannot be raised or removed.
-4. **Layer 3 (Optional, Unbreakable OS-Level) — ADB Device Owner**:
-   On a stock non-rooted Android device, the strongest OS-level enforcement comes from provisioning StillLauncher as **Device Owner** (`setUninstallBlocked` + `DISALLOW_APPS_CONTROL` + `DISALLOW_UNINSTALL_APPS`):
-   ```bash
-   # Release build
-   adb shell dpm set-device-owner com.still.launcher/.service.StillDeviceAdminReceiver
+**Additional features:**
+- Double-tap to lock the screen.
+- TalkBack-friendly accessibility descriptions.
+- Multiple app icon display modes.
+- Hide distracting apps from the home screen without removing them from search.
 
-   # Debug build
-   adb shell dpm set-device-owner com.still.launcher.debug/.service.StillDeviceAdminReceiver
-   ```
-   *(Android requires no accounts to be signed in when running `set-device-owner`; accounts can be added right afterward.)*
+### 2. Fuzzy Search, File Preview & Commands
+
+A bottom search interface designed for quick access.
+
+**App Search**
+- Exact, prefix, word-boundary, and acronym matching.
+- Supports shortcuts such as `gm` for Gmail and `wa` for WhatsApp.
+- Optional instant launch for exact matches.
+
+**Local File Search**
+
+Search files through Android MediaStore and preview supported formats directly within the launcher.
+
+Supported previews include:
+- Images
+- Text and Markdown
+- JSON and CSV
+- Logs and source code
+
+Other files, including PDFs, audio, and video, support metadata viewing and Open / Share actions.
+
+**Built-in Commands**
+
+Use `:` commands for quick navigation and system actions.
+
+Available commands include:
+
+`:settings` · `:detox` · `:todo` · `:widgets` · `:a11y` · `:hardlock` · `:theme` · `:icons` · `:files` · `:lock` · `:wifi` · `:bt` · `:sys`
+
+**Additional functionality:**
+- Built-in mathematical expression evaluation.
+- Custom app hotkeys.
+- Long-press an app to assign a shortcut such as `:n` for Notes.
+
+### 3. Strict 24-Hour App Lock
+
+StillLauncher provides daily app usage limits to help users manage distracting applications.
+
+**How it works:**
+
+1. Long-press an application.
+2. Select **Set Daily Detox Limit**.
+3. Choose a daily limit: 10, 15, 30, 45, 60, or 90 minutes.
+4. Usage is tracked using Android's `UsageStatsManager`.
+5. Once the limit is reached, the application is locked for 24 hours.
+
+**Protection mechanisms:**
+- Uses `SystemClock.elapsedRealtime()` alongside wall-clock time.
+- Tracks device boot count to help detect clock-related bypass attempts.
+- Stores lock information in device-protected storage.
+- Enforces restrictions through the launcher and `AppGuardService`.
+- Displays a full-screen blocking interface with a live countdown.
+
+### 4. Multi-Layer Hard Lock
+
+Hard Lock adds additional protection against disabling or removing StillLauncher.
+
+**Layer 1 — Device Administrator**
+
+Uses Android Device Administration to restrict standard uninstall actions.
+
+**Layer 2 — Accessibility App Guard**
+
+`AppGuardService` monitors relevant system interfaces and attempts to prevent users from:
+
+- Uninstalling StillLauncher.
+- Force-stopping or disabling the launcher.
+- Clearing application data.
+- Deactivating Device Administrator.
+- Disabling the Accessibility Service.
+- Changing the default launcher.
+
+**Layer 3 — Optional Device Owner Provisioning**
+
+For stronger OS-level enforcement, StillLauncher supports Android Device Owner provisioning on compatible devices.
+
+This uses Android's device policy APIs, including:
+
+- `setUninstallBlocked`
+- `DISALLOW_APPS_CONTROL`
+- `DISALLOW_UNINSTALL_APPS`
+
+Example ADB commands:
+
+```bash
+# Release build
+adb shell dpm set-device-owner com.still.launcher/.service.StillDeviceAdminReceiver
+
+# Debug build
+adb shell dpm set-device-owner com.still.launcher.debug/.service.StillDeviceAdminReceiver
+```
+
+**Commitment options:**
+- Timed commitment: 1, 3, 7, or 30 days.
+- Indefinite commitment using a salted SHA-256 PIN.
+- Optional accountability PIN that can be held by a trusted accountability partner.
+
+While Hard Lock is active, existing detox limits cannot be increased or removed through the normal interface.
+
+*Note: Device Owner provisioning requires compatible device conditions and should be tested carefully. Android may require a factory-reset device with no accounts configured during provisioning.*
 
 ### 5. Custom Themes & Gestures
-- **5 Built-in Minimalist Themes**: OLED Pure Black, Paper E-Ink, Charcoal Minimal, Sage Focus, Sandstone Dusk.
-- **Custom Accent Colors**: 6 preset swatches or any custom `#RRGGBB` hex code.
-- **Font Styles**: Clean Sans, Calm Serif, Typewriter Mono.
-- **Gestures**: Double-tap Home (default: Lock Screen), Swipe Down (default: Notifications), Swipe Up (default: Search).
+
+Customize the appearance and interaction of your launcher.
+
+**Built-in Themes**
+- OLED Pure Black
+- Paper E-Ink
+- Charcoal Minimal
+- Sage Focus
+- Sandstone Dusk
+
+**Customization**
+- Six preset accent colors.
+- Custom HEX accent colors.
+- Clean Sans, Calm Serif, and Typewriter Mono fonts.
+- Minimal Dots, Monochrome Icons, Text Only, and Full Icons modes.
+
+**Default Gestures**
+- Double-tap: Lock Screen.
+- Swipe Down: Notifications.
+- Swipe Up: Search.
+
+---
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming Language | Kotlin |
+| UI Framework | Classic Android Views |
+| Build System | Gradle |
+| Android Plugin | Android Gradle Plugin 8.7.3 |
+| Kotlin Version | 2.0.21 |
+| Gradle Version | 8.10.2 |
+| Java Version | 17 |
+| Compile SDK | 35 |
+| Minimum SDK | 26 |
+
+### Design Principles
+
+- No Jetpack Compose.
+- No Room or Hilt dependencies.
+- No external image-loading libraries.
+- No `INTERNET` permission.
+- Offline-first architecture.
+- Event-driven background monitoring.
+- Background indexing and file operations.
+- Bounded image decoding and icon caching.
 
 ---
 
 ## Project Structure
-```
+
+```text
 StillLauncher/
 ├── app/
 │   ├── build.gradle.kts
@@ -81,12 +193,13 @@ StillLauncher/
 │   └── src/main/
 │       ├── AndroidManifest.xml
 │       ├── res/
-│       │   ├── drawable/          # Minimal vector icons & launcher icon
-│       │   ├── values/            # strings.xml, colors.xml, styles.xml
-│       │   └── xml/               # device_admin.xml, accessibility_service_config.xml
+│       │   ├── drawable/
+│       │   ├── values/
+│       │   └── xml/
 │       └── java/com/still/launcher/
 │           ├── StillApplication.kt
-│           ├── model/Models.kt
+│           ├── model/
+│           │   └── Models.kt
 │           ├── data/
 │           │   ├── PrefsStore.kt
 │           │   ├── ThemeManager.kt
@@ -119,15 +232,81 @@ StillLauncher/
 ├── build.gradle.kts
 ├── settings.gradle.kts
 ├── gradle.properties
-└── gradle/wrapper/gradle-wrapper.properties
+└── gradle/
+    └── wrapper/
+        └── gradle-wrapper.properties
 ```
 
-## How to Build & Install
-Open `/home/naeym-sarwar/.gemini/antigravity/scratch/StillLauncher` in **Android Studio** (AGP 8.7.3, Kotlin 2.0.21, Gradle 8.10.2, Java 17, compileSdk 35 / minSdk 26), let Gradle sync, then:
-1. Build & install on your phone via USB (`Run` or `./gradlew assembleRelease`).
-2. Open **Still Settings** (`⚙` icon on home screen):
-   - Tap **Set as Default Home Launcher**.
-   - Enable **Usage Access Permission** (required for 24-hour app locks).
-   - Enable **Layer 1: Device Admin** and **Layer 2: App Guard Service** (Accessibility).
-   - Optional: enable **All Files Search Access** if you want PDFs/docs/code searchable alongside media.
-   - Arm **Hard Lock Commitment** when ready!
+---
+
+## Build & Installation
+
+### Requirements
+
+- Android Studio.
+- JDK 17.
+- Android SDK 35.
+- Gradle 8.10.2.
+- An Android device running Android 8.0 (API 26) or later.
+
+### Install Using the APK
+
+Alternatively, download [`mylauncher.apk`](mylauncher.apk) from this repository and install it like a regular Android application.
+
+- If Google Play Protect displays a warning, review the warning and verify that the APK comes from a source you trust. Do not disable Play Protect just to install an unfamiliar APK.
+- If Android reports **App not installed**, check your app drawer to see whether StillLauncher may already be installed.
+
+### Build from Source
+
+1. Clone the repository:
+
+```bash
+https://github.com/apu247/Still.git```
+
+2. Open the project in Android Studio.
+3. Allow Gradle to sync and download the required dependencies.
+4. Build the release APK:
+
+```bash
+./gradlew assembleRelease
+```
+
+5. Install and test the application on your Android device.
+
+### Initial Setup
+
+After installation:
+
+1. Open StillLauncher.
+2. Set it as your default home launcher.
+3. Enable Usage Access for app usage tracking.
+4. Enable Device Administrator for Hard Lock Layer 1.
+5. Enable the Accessibility Service for Hard Lock Layer 2.
+6. **Leave file search permissions disabled for now.** File search currently has some bugs.
+7. Configure your detox limits and preferences.
+
+**Important:** Hard Lock and Device Owner features involve system-level restrictions. Understand their implications before enabling them.
+
+---
+
+## Privacy
+
+StillLauncher is designed around an offline-first approach.
+
+- No `INTERNET` permission.
+- No network-based telemetry.
+- Local app usage tracking.
+- Local file indexing and previews (when enabled).
+- No cloud dependency for core functionality.
+
+Your launcher data is intended to remain on your device.
+
+---
+
+## Screenshots
+
+<img width="1080" height="2460" alt="4d3a4d9a-c8df-4585-ba6d-7a5c8afda61a" src="https://github.com/user-attachments/assets/02d934d2-2b90-4a28-86a2-59828406e0a0" />
+
+---
+
+**StillLauncher — Less distraction. More stillness.**
